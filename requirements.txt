@@ -1,0 +1,16 @@
+langgraph
+langchain
+langchain-groq
+langchain-mistralai
+python-dotenv
+
+langchain_tavily
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+faiss-cpu
+pypdf
+tavily
+fastmcp
+langchain_mcp_adapters

@@ -1,0 +1,36 @@
+.env
+__pycache__/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables / secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Vector databases
+vector_DB/
+chroma_db/
+
+# Downloaded/generated files
+downloads/
+audio/
+transcripts/
+data/
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

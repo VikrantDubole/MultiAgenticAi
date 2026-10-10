@@ -1,0 +1,38 @@
+Supervisor = decides WHAT needs to happen
+Research Agent = decides HOW to research
+Analyst Agent = interprets research
+MCP = exposes tools the agents can use             
+                         
+                         USER GOAL
+                            │
+                            ▼
+                     ┌──────────────┐
+                     │    PLANNER   │
+                     │  / SUPERVISOR│
+                     └──────┬───────┘
+                            │
+                 Decompose the task
+                            │
+          ┌─────────────────┼──────────────────┐
+          ▼                 ▼                  ▼
+   ┌────────────┐    ┌────────────┐    ┌────────────┐
+   │  Research  │    │   Writer   │    │  Analyst   │
+   │   Agent    │    │   Agent    │    │   Agent    │
+   └─────┬──────┘    └─────┬──────┘    └─────┬──────┘
+         │                  │                  │
+         ▼                  ▼                  ▼
+      MCP Tools          MCP Tools          MCP Tools
+         │                  │                  │
+         └──────────────────┼──────────────────┘
+                            ▼
+                     ┌──────────────┐
+                     │   Reviewer   │
+                     │    Agent     │
+                     └──────┬───────┘
+                            │
+                    ┌───────┴────────┐
+                    ▼                ▼
+                 APPROVED         REJECTED
+                    │                │
+                    ▼                ▼
+                   END          Planner/Writer
