@@ -1,7 +1,11 @@
 #Reviewer
+from pydantic import BaseModel, Field
+from typing import List
+from app.llm.groq import get_llm
+from app.state import State
+from langgraph.graph import END
 
-reviewer_llm = ChatGroq(model="openai/gpt-oss-120b",temperature=0.2)
-
+reviewer_llm = get_llm()
 class ReviewResult(BaseModel):
     approved: bool = Field(
         description="Whether the LinkedIn post is publish-ready"
@@ -36,6 +40,15 @@ REVIEWER_SYSTEM_PROMPT = """
         6. Professional but human tone
         7. No hashtags
 
+        Evaluation rules:
+        - Count the words instead of guessing.
+        - Approve only when all important criteria are satisfied.
+        - Do not reject a good draft for minor stylistic preferences.
+        - Do not invent problems that are not present in the draft.
+        - If approved, return an empty failed_criteria list.
+        - If rejected, identify the specific failures and give actionable feedback.
+        - Confidence must reflect how certain you are about your verdict.
+
         Approve only if the post genuinely meets all important criteria.
 
         When identifying failed criteria, use labels such as:
@@ -54,7 +67,16 @@ REVIEWER_SYSTEM_PROMPT = """
 def reviewer_node(state:State)->dict:
 
     """Reviews the draft and decide, approve or reject with feedback """
-    draft = state['draft']
+    draft = state.get("draft","")
+
+    if not draft.strip():
+        return { 
+            "reviewer_feedback": "No draft was provided for review.",
+            "failed_criteria": ["missing_draft"],
+            "review_confidence": 1.0,
+            "is_approved": False,
+
+        }
 
     prompt = (
         f"Review this LinkedIn draft and provide a honest feedback \n {draft} \n"
@@ -66,10 +88,10 @@ def reviewer_node(state:State)->dict:
     )
 
     verdict = "APPROVED" if review.approved else "REJECTED"
-    print(f"VERDICT: {verdict}")
-    print(f"Failed criteria: {review.failed_criteria}")
-    print(f"Feedback: {review.feedback}")
-    print(f"Confidence: {review.confidence}")
+    # print(f"VERDICT: {verdict}")
+    # print(f"Failed criteria: {review.failed_criteria}")
+    # print(f"Feedback: {review.feedback}")
+    # print(f"Confidence: {review.confidence}")
 
     return {
         "reviewer_feedback" : review.feedback,

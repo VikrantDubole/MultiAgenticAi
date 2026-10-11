@@ -22,6 +22,8 @@ class State(TypedDict):
 
     #review
     reviewer_feedback : str
+    review_confidence: float
+    failed_criteria: list[str]
 
     # Supervisor
     next_action: Literal[
@@ -35,14 +37,9 @@ class State(TypedDict):
     attempt : int
     max_attempts:int
 
-    # research_findings: list[dict[str, Any]]
-    # research_needed
-    # reason
-    # errors: list[str]
-
     #reflection
     reflection :str
-    failed_criteria: list[str]
-    review_confidence: float
+    
+    
     
     

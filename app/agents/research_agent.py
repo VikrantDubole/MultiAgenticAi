@@ -1,4 +1,3 @@
-from langchain_mistralai import ChatMistralAI 
 from app.llm.groq import get_llm
 from app.state import State
 from pydantic import BaseModel, Field
@@ -10,19 +9,27 @@ import asyncio
 load_dotenv()
 
 
-llm = get_llm()
+
 
 class ResearchPlan(BaseModel):
     queries: list[str] = Field(
         description="Search queries needed to research the topic."
     )
 
+semaphore = asyncio.Semaphore(3)
 
+
+async def limited_search(query: str):
+    async with semaphore:
+        return await call_research_tool(query)
+
+
+    
 async def research_agent(state: State) -> dict:
 
     topic = state["topic"]
-
-    research_llm_structured= llm.with_structured_output(ResearchPlan)
+    llm = get_llm()
+    research_llm_structured= llm.with_structured_output(ResearchPlan, method="json_mode",)
 
     response = await research_llm_structured.ainvoke(
         f"""
@@ -41,6 +48,16 @@ async def research_agent(state: State) -> dict:
         - Queries should cover different aspects of the topic.
         - Prefer queries that can find current and reliable information.
         - Do not write the final answer.
+
+        Return your response as valid JSON using this structure:
+        {{
+        "queries": [
+            "first focused search query",
+            "second focused search query"
+        ]
+        }}
+
+        Return only the JSON object, without Markdown fences.
         """
     )
 
@@ -52,15 +69,6 @@ async def research_agent(state: State) -> dict:
     #     research_results.append(result.model_dump())
 
 
-semaphore = asyncio.Semaphore(3)
-
-
-async def limited_search(query: str):
-
-    async with semaphore:
-        return await call_research_tool(query)
-
-    
     research_results = await asyncio.gather(
         *[
             limited_search(query)
