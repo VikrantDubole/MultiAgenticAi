@@ -1,4 +1,8 @@
-from mcp.server.mcpserver import MCPServer
+"""This server is needed when we want to add more tools froms different provider liks github, or else our client can connet directly"""
+
+
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from mcp.server.fastmcp import FastMCP
 from app.schemas.research_response import ResearchResult, ResearchSource
 from tavily import TavilyClient
 import os
@@ -6,9 +10,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+mcp = FastMCP("ResearchServer")
+# mcp = FastMCP("ResearchServer")
 
-mcp = MCPServer("ResearchServer")
-
+# client = MultiServerMCPClient(
+    
+# )
 
 tavily_client = TavilyClient(
     api_key=os.getenv("TAVILY_API_KEY")
@@ -52,7 +59,4 @@ def web_search(query: str) -> ResearchResult:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http",
-            host ="127.0.0.1",
-            port=8001
-            )
+    mcp.run(transport="streamable-http")
