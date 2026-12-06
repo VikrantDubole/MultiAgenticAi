@@ -8,7 +8,7 @@ from langgraph.graph import END
 reviewer_llm = get_llm()
 class ReviewResult(BaseModel):
     approved: bool = Field(
-        description="Whether the LinkedIn post is publish-ready"
+        description="Whether the answer is factually grounded and ready"
     )
 
     failed_criteria: List[str] = Field(
@@ -28,77 +28,108 @@ class ReviewResult(BaseModel):
 structured_revier = reviewer_llm.with_structured_output(ReviewResult,method="json_schema")
 
 REVIEWER_SYSTEM_PROMPT = """
-        You are a strict LinkedIn content reviewer.
+You are a strict quality reviewer for an Agentic RAG system.
 
-        Evaluate the post against these criteria:
+Evaluate the generated answer against the original user question,
+the available evidence, and the analyst conclusions.
 
-        1. Strong hook in the first line
-        2. One clear, valuable takeaway
-        3. Easy to skim using short paragraphs
-        4. Roughly 150-200 words
-        5. Ends with an engaging question or CTA
-        6. Professional but human tone
-        7. No hashtags
+Review criteria:
+1. Does the answer directly address the original question?
+2. Are factual claims supported by the supplied evidence?
+3. Are source references and citations preserved accurately?
+4. Does the answer avoid fabricated facts or sources?
+5. Are contradictions and evidence gaps handled honestly?
+6. Is the answer clear, coherent, and sufficiently complete?
+7. Does it avoid irrelevant information?
 
-        Evaluation rules:
-        - Count the words instead of guessing.
-        - Approve only when all important criteria are satisfied.
-        - Do not reject a good draft for minor stylistic preferences.
-        - Do not invent problems that are not present in the draft.
-        - If approved, return an empty failed_criteria list.
-        - If rejected, identify the specific failures and give actionable feedback.
-        - Confidence must reflect how certain you are about your verdict.
+Approval rules:
+- Approve only when the answer is factually grounded and useful.
+- Reject unsupported claims or fabricated citations.
+- Reject answers that fail to address the question.
+- Request additional evidence when existing evidence is insufficient.
+- Request revision when the answer is unclear or incomplete.
 
-        Approve only if the post genuinely meets all important criteria.
+Do not judge the answer using LinkedIn writing criteria.
+"""
 
-        When identifying failed criteria, use labels such as:
-
-        - weak_hook
-        - unclear_takeaway
-        - poor_readability
-        - invalid_word_count
-        - weak_cta
-        - unnatural_tone
-        - hashtags_present
-
-        Provide concise and actionable feedback.
-        """
 #These are agents
-def reviewer_node(state:State)->dict:
 
-    """Reviews the draft and decide, approve or reject with feedback """
-    draft = state.get("draft","")
+
+def reviewer_node(state: State) -> dict:
+    draft = state.get("draft", "")
+    question = state.get("question") or state.get("topic", "")
+
+    transcript_evidence = state.get("transcript_evidence", [])
+
+    if isinstance(transcript_evidence, list):
+        transcript_evidence = transcript_evidence[:2]
+    else:
+        transcript_evidence = str(transcript_evidence)[:1500]
 
     if not draft.strip():
-        return { 
-            "reviewer_feedback": "No draft was provided for review.",
-            "failed_criteria": ["missing_draft"],
+        return {
+            "reviewer_feedback": "No answer was provided for review.",
+            "failed_criteria": ["missing_answer"],
             "review_confidence": 1.0,
             "is_approved": False,
-
         }
 
-    prompt = (
-        f"Review this LinkedIn draft and provide a honest feedback \n {draft} \n"
-    )
-    
+    analysis = state.get("analysis", {})
+    research_findings = state.get("research_findings", [])
+
+    # Keep only a small amount of external research.
+    if isinstance(research_findings, list):
+        research_findings = research_findings[:2]
+    else:
+        research_findings = str(research_findings)[:1500]
+
+    # Compact analyst conclusions.
+    if isinstance(analysis, dict):
+        compact_analysis = {
+            key: value[:3] if isinstance(value, list) else value
+            for key, value in analysis.items()
+        }
+    else:
+        compact_analysis = str(analysis)[:2000]
+
+    prompt = f"""
+QUESTION:
+{question[:500]}
+
+DRAFT ANSWER:
+{draft[:2500]}
+
+ANALYST CONCLUSIONS:
+{compact_analysis}
+
+RESEARCH EVIDENCE:
+{research_findings}
+
+TRANSCRIPT EVIDENCE:
+{transcript_evidence}
+
+Evaluate factual grounding, relevance, citation accuracy,
+contradictions, completeness, and clarity.
+
+Do not invent evidence.
+Return your structured evaluation.
+"""
 
     review = structured_revier.invoke(
-        [("system",REVIEWER_SYSTEM_PROMPT), ("human",prompt)]
+        [
+            ("system", REVIEWER_SYSTEM_PROMPT),
+            ("human", prompt)
+        ]
     )
 
-    verdict = "APPROVED" if review.approved else "REJECTED"
-    # print(f"VERDICT: {verdict}")
-    # print(f"Failed criteria: {review.failed_criteria}")
-    # print(f"Feedback: {review.feedback}")
-    # print(f"Confidence: {review.confidence}")
-
     return {
-        "reviewer_feedback" : review.feedback,
+        "reviewer_feedback": review.feedback,
         "failed_criteria": review.failed_criteria,
         "review_confidence": review.confidence,
         "is_approved": review.approved
     }
+
+
 
 
 def route_after_review(state:State):

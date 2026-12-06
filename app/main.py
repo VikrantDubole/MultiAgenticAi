@@ -1,44 +1,81 @@
 
-from app.graph import graph_structure
+from app.main_graph import main_graph
 import asyncio
+from pathlib import Path
+
 
 async def main():
-    topic = input("Enter a topic for your LinkedIn post: ").strip()
+    print("\n========== AGENTIC RAG SYSTEM ==========")
+    print("1. Ingest YouTube URL")
+    print("2. Upload audio/video file")
+    print("3. Ask a question")
+    print("========================================")
 
-    if not topic:
-        print("Topic cannot be empty.")
-        return
+    choice = input("\nChoose an operation: ").strip()
 
-    # Initial shared state for LangGraph.
     initial_state = {
-        "topic": topic,
-        "messages": [],
-        "attempt_messages": [],
-
+        "chat_history": [],
+        "transcript_evidence": [],
         "research_findings": [],
-        "research_required": True,
-
-        "analysis": {},
-        "analysis_required": False,
-
-        "draft": "",
-        "reviewer_feedback": "",
-        "failed_criteria": [],
-        "review_confidence": 0.0,
-        "is_approved": False,
-
-        "reflection": "",
-
-        "attempt": 0,
-        "max_attempts": 3,
-
-        "next_action": "research",
+        "final_answer": "",
     }
 
-    print("\nStarting Agentic AI workflow...\n")
+    if choice == "1":
+        source = input("\nEnter YouTube URL: ").strip()
+
+        if not source:
+            print("URL cannot be empty.")
+            return
+
+        initial_state.update({
+            "question": f"Ingest this YouTube video: {source}",
+            "operation": "ingest",
+            "source_type": "url",
+            "source": source,
+            "language": "english",
+        })
+
+    elif choice == "2":
+        file_path = input("\nEnter audio/video file path: ").strip()
+        file_path = Path(file_path.strip('"')).expanduser()
+
+        if not file_path.is_file():
+            print("File does not exist.")
+            return
+
+        initial_state.update({
+            "question": f"Ingest this uploaded file: {file_path.name}",
+            "operation": "ingest",
+            "source_type": "file",
+            "file_path": str(file_path),
+            "language": "english",
+        })
+
+    elif choice == "3":
+        question = input("\nEnter your question: ").strip()
+
+        if not question:
+            print("Question cannot be empty.")
+            return
+
+        collection_name = input(
+            "Enter transcript collection name: "
+        ).strip()
+
+        initial_state.update({
+            "question": question,
+            "operation": "query",
+            "collection_name": collection_name,
+        })
+
+    else:
+        print("Invalid choice.")
+        return
+
+    print("\nStarting Agentic RAG workflow...\n")
 
     try:
-        final_state = await graph_structure.ainvoke(
+        final_state = await main_graph.ainvoke(
             initial_state,
             config={"recursion_limit": 50},
         )
@@ -47,19 +84,12 @@ async def main():
         print("WORKFLOW FINISHED")
         print("=" * 50)
 
-        print(f"\nTopic: {final_state.get('topic', '')}")
-        print(f"Approved: {final_state.get('is_approved', False)}")
-        print(f"Attempts: {final_state.get('attempt', 0)}")
+        print("\nFINAL ANSWER:\n")
+        print(final_state.get("final_answer", "No answer generated."))
 
-        if final_state.get("is_approved", False):
-            print("\nFINAL LINKEDIN POST:\n")
-            print(final_state.get("draft", ""))
-        else:
-            print("\nThe workflow ended without approval.")
-            print("Last draft:\n")
-            print(final_state.get("draft", ""))
-            print("\nLast reviewer feedback:")
-            print(final_state.get("reviewer_feedback", ""))
+        if final_state.get("collection_name"):
+            print("\nCOLLECTION NAME:")
+            print(final_state["collection_name"])
 
     except Exception as exc:
         print(f"\nWorkflow failed: {exc}")
@@ -67,4 +97,4 @@ async def main():
 
 
 if __name__ == "__main__":
-        asyncio.run(main())
+    asyncio.run(main())

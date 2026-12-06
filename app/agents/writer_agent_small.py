@@ -40,7 +40,14 @@ def _compact_context(value, max_chars: int) -> str:
 def writer_node_small(state: State) -> dict:
     """Write a new post or revise it using only relevant context."""
 
-    topic = _compact_context(state.get("topic", ""), 300)
+    question = _compact_context(
+    state.get("question") or state.get("topic", ""),
+    300
+)
+    transcript_evidence = _compact_context(
+    state.get("transcript_evidence", []),
+    2500
+)
     attempt = state.get("attempt", 0) + 1
 
     previous_draft = _compact_context(state.get("draft", ""), 1400)
@@ -62,44 +69,52 @@ def writer_node_small(state: State) -> dict:
     analysis = _compact_context(state.get("analysis", {}), 900)
 
     # First attempt: include the research and analysis needed to write well.
-    if not previous_draft or not reviewer_feedback:
+    if attempt == 1:
         user_message = f"""
-Write a LinkedIn post about the following topic.
+Answer the following user question using the supplied evidence.
 
-TOPIC:
-{topic}
+USER QUESTION:
+{question}
 
-KEY RESEARCH:
+TRANSCRIPT EVIDENCE:
+{transcript_evidence}
+
+EXTERNAL RESEARCH:
 {research_findings}
 
 ANALYST CONCLUSIONS:
 {analysis}
 
-Requirements:
-- Use relevant evidence from the supplied context.
-- Do not invent facts, statistics, or sources.
-- Write a clear, engaging LinkedIn post.
+Produce a clear, accurate, evidence-grounded answer.
+Preserve source references where available.
+Do not invent facts or citations.
 """
     else:
         # Revision: do not resend all research by default.
         user_message = f"""
-Revise the existing LinkedIn post.
+Revise the previous answer based on the reviewer's feedback.
 
-TOPIC:
-{topic}
+USER QUESTION:
+{question}
 
-PREVIOUS DRAFT:
+PREVIOUS ANSWER:
 {previous_draft}
 
 REVIEWER FEEDBACK:
 {reviewer_feedback}
 
-REFLECTION STRATEGY:
+REFLECTION:
 {reflection}
 
-Address the reviewer's and reflection concerns directly.
-Preserve useful content from the previous draft.
-Do not invent facts, statistics, or sources.
+TRANSCRIPT EVIDENCE:
+{transcript_evidence}
+
+ANALYST CONCLUSIONS:
+{analysis}
+
+Use the available evidence and analyst conclusions.
+Correct unsupported claims and address missing information.
+Do not invent facts or citations.
 """
 
         # Include evidence only if the reviewer flags a factual/evidence issue.

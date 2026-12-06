@@ -1,0 +1,29 @@
+
+from typing import TypedDict, Literal, Optional
+
+
+class MainAgentState(TypedDict, total=False):
+    # User input
+    question: str
+    collection_name: str
+    chat_history: list
+
+    # Operation
+    operation: Literal["ingest", "query"]
+    source_type: Literal["url", "file"]
+    source: str
+    file_path: str
+    language: str
+
+    # Routing
+    route: Literal["vissistant", "multiagenticai", "both"]
+
+    # Ingestion result
+    ingestion_result: dict
+
+    # Agent results
+    transcript_evidence: list[dict]
+    research_findings: list
+
+    # Final response
+    final_answer: str

@@ -34,7 +34,7 @@ graph.add_conditional_edges(
         "end": END,
     }
 )
-graph.add_edge("research","analyst")
+graph.add_edge("research", "supervisor")
 graph.add_edge("analyst","writer")
 graph.add_edge("writer","reviewer")
 

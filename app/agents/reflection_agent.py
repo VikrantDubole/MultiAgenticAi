@@ -1,70 +1,87 @@
+
 from app.llm.groq import get_llm
 from app.state import State
 
 reflection_llm = get_llm()
 
 REFLECTION_SYSTEM_PROMPT = """
-        You are a self-reflection agent.
+You are a self-reflection agent in an Agentic RAG system.
 
-        Your job is NOT to rewrite the LinkedIn post.
+Your job is to analyze why the previous answer was rejected.
+Do NOT write or rewrite the final answer.
 
-        Analyze why the previous draft failed based on:
-       1. The original topic and writing requirements.
-        2. The previous draft.
-        3. The reviewer's feedback.
-        4. The reviewer's failed criteria.
+Evaluate:
+1. The original question.
+2. The previous answer.
+3. The reviewer's feedback.
+4. The failed review criteria.
+5. The analyst's key conclusions.
 
-        Produce a concise reflection that helps the writer improve its next attempt.
+Provide a concise reflection containing:
 
-        Your reflection must contain:
+WHAT WENT WRONG:
+- Specific problems in the previous answer.
 
-        WHAT WENT WRONG:
-        - specific mistakes in the previous draft
+WHY IT HAPPENED:
+- Likely causes of those problems.
 
-        WHY IT HAPPENED:
-        - likely reasoning or writing mistakes that caused those problems
+NEXT ATTEMPT STRATEGY:
+- Concrete corrections for the next attempt.
+- State whether existing evidence is sufficient.
+- If insufficient, identify what additional research is needed.
 
-        NEXT ATTEMPT STRATEGY:
-        - concrete changes the writer should make
+End with exactly one of these statements:
+EXISTING EVIDENCE IS SUFFICIENT
+ADDITIONAL RESEARCH IS REQUIRED
 
-        AVOID:
-        - mistakes that must not be repeated
+Never invent evidence or citations.
+Do not write the final answer.
+Keep the reflection concise.
+"""
 
-        Do not write the new LinkedIn post."""
 
-def reflection_node(state:State)->dict:
+def reflection_node(state: State) -> dict:
 
-    topic = state.get("topic", "")
-    draft = state.get("draft","")
-    feedback=state.get("reviewer_feedback","")
-    failed_criteria = state.get("failed_criteria","")
+    question = state.get("question") or state.get("topic", "")
+    draft = state.get("draft", "")
+    feedback = state.get("reviewer_feedback", "")
+    failed_criteria = state.get("failed_criteria", [])
+
+    analysis = state.get("analysis", {})
+
+    # Keep only the most important analyst conclusions.
+    if isinstance(analysis, dict):
+        compact_analysis = {
+            key: [
+                item.get("statement", "")
+                if isinstance(item, dict) else str(item)
+                for item in value[:2]
+            ]
+            for key, value in analysis.items()
+            if isinstance(value, list)
+        }
+    else:
+        compact_analysis = str(analysis)[:1000]
+
     prompt = f"""
-    Original topic:
-    {topic}
+ORIGINAL QUESTION:
+{question[:400]}
 
-    Previous LinkedIn draft:
+PREVIOUS ANSWER:
+{draft[:1500]}
 
-    {draft}
+ANALYST CONCLUSIONS:
+{compact_analysis}
 
-    WRITING REQUIREMENTS:
-    - Strong hook.
-    - One clear takeaway.
-    - Short, readable paragraphs.
-    - Approximately 150-200 words.
-    - Ends with a question or call to action.
-    - Professional, human tone.
-    - No hashtags.
+FAILED REVIEW CRITERIA:
+{failed_criteria[:5] if isinstance(failed_criteria, list) else str(failed_criteria)[:500]}
 
-    REVIEWER'S FAILED CRITERIA:
-    {failed_criteria}
+REVIEWER FEEDBACK:
+{feedback[:800]}
 
-    Reviewer feedback:
-
-    {feedback}
-
-    Reflect on why this attempt failed and create a concrete
-    strategy for the next writing attempt. Do not write the new post.
-    """
+Identify the problems and provide a concise correction strategy.
+Do not repeat the previous answer.
+"""
 
     response = reflection_llm.invoke([
         ("system", REFLECTION_SYSTEM_PROMPT),
@@ -73,10 +90,10 @@ def reflection_node(state:State)->dict:
 
     reflection = response.content.strip()
 
-    #print(f"SELF_REFLECTION")
-    #print(reflection)
-    return{
-        "reflection":reflection,
-        # IMPORTANT:start fresh ReAct context on next writer attempt
-        "attempt_messages": []
+    return {
+        "reflection": reflection,
+        "attempt_messages": [],
+        "research_required": (
+            "ADDITIONAL RESEARCH IS REQUIRED" in reflection.upper()
+        )
     }

@@ -27,38 +27,30 @@ async def limited_search(query: str):
     
 async def research_agent(state: State) -> dict:
 
-    topic = state["topic"]
+    
+    question = state.get("question") or state.get("topic", "")
     llm = get_llm()
     research_llm_structured= llm.with_structured_output(ResearchPlan, method="json_mode",)
 
     response = await research_llm_structured.ainvoke(
         f"""
-        You are a research planning agent.
-        
-        Your job is to determine what information is needed
-        to properly research the following topic.
-        
-        Topic:
-        {topic}
-        
-        Generate focused web search queries.
-        
-        Rules:
-        - Generate 2-4 queries.
-        - Queries should cover different aspects of the topic.
-        - Prefer queries that can find current and reliable information.
-        - Do not write the final answer.
+You are the external research agent in an Agentic RAG system.
 
-        Return your response as valid JSON using this structure:
-        {{
-        "queries": [
-            "first focused search query",
-            "second focused search query"
-        ]
-        }}
+Your task is to identify external information needed to answer
+the user's question.
 
-        Return only the JSON object, without Markdown fences.
-        """
+USER QUESTION:
+{question}
+
+Generate 2-4 focused web search queries.
+You must return your response in valid JSON format.
+Requirements:
+- Focus on facts that help answer the question.
+- Prefer authoritative and reliable sources.
+- Search for current information when the question requires it.
+- Avoid duplicate or overly broad queries.
+- Do not answer the question yourself.
+"""
     )
 
     #research_results =[]

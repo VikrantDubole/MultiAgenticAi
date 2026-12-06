@@ -12,29 +12,31 @@ writer_llm = get_llm()
 
 #Nodes
 WRITER_SYSTEM_PROMPT = """
-            You are an expert LinkedIn content writer.
+You are the answer-generation agent in an Agentic RAG system.
 
-            Write engaging, professional LinkedIn posts using the topic,
-            research findings, and analysis provided to you.
+Your task is to produce an accurate, clear, and useful answer
+to the user's original question.
 
-            Rules:
-            - Start with a strong hook.
-            - Communicate one clear takeaway.
-            - Use short, easy-to-skim paragraphs.
-            - Aim for 150–200 words.
-            - End with a question or call to action.
-            - Do not use hashtags.
-            - Do not invent statistics, facts, or sources.
-            - Use research findings when relevant and available.
-            - Distinguish evidence from interpretation.
-            - If reviewer feedback is provided, address every point.
-            - If self-reflection is provided, follow its improvement strategy.
-            """
+Instructions:
+1. Answer the question directly.
+2. Use the supplied analyst conclusions and evidence.
+3. Prefer relevant, high-quality evidence.
+4. Preserve source references, URLs, and timestamps when available.
+5. Never invent facts, citations, timestamps, or sources.
+6. If sources contradict each other, explain the disagreement.
+7. If evidence is insufficient, clearly state the limitation.
+8. Do not add unrelated information.
+9. Do not write LinkedIn posts, introductions, hooks, or calls to action.
+10. Keep the answer concise but sufficiently informative.
+
+Return only the final answer in clear Markdown.
+"""
+
 
 def writer_node(state: State)->dict:
-    """Create a new LinkedIn post or revise a rejected draft."""
-
-    topic = state.get("topic", "")
+    
+    """Generate an evidence-grounded answer or revise a rejected answer."""
+    question = state.get("question") or state.get("topic", "")
     attempt = state.get("attempt", 0) + 1
 
     research_findings = state.get("research_findings", [])[:5]
@@ -44,17 +46,19 @@ def writer_node(state: State)->dict:
     reflection = state.get("reflection", "")
 
     user_message = f"""
-        Create a LinkedIn post about this topic:
+            Answer the user's question:
 
-        TOPIC:
-        {topic}
+            USER QUESTION:
+            {question}
 
-        RESEARCH FINDINGS:
-        {research_findings}
+            TRANSCRIPT EVIDENCE:
+            {state.get("transcript_evidence", [])}
 
-        ANALYST'S ANALYSIS:
-        {analysis}
-        """
+            EXTERNAL RESEARCH:
+            {research_findings}
+
+            ANALYST'S ANALYSIS:
+            {analysis}"""
 
     # Add revision instructions after a previous rejection.
     if previous_draft and reviewer_feedback:

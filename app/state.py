@@ -1,41 +1,41 @@
-#State
-from typing import TypedDict,Literal
-from typing import Annotated
-from langgraph.graph.message import add_messages
-class State(TypedDict):
-    topic : str
-    #this as we dont want to feed all the message history to llm in every attempt
-    messages : Annotated[list, add_messages]  #History for writer 
-    # Tracks where the current attempt began
-    attempt_messages:list
 
-     # Research
+from typing import TypedDict, Literal, Annotated
+from langgraph.graph.message import add_messages
+
+
+class State(TypedDict):
+    # Original user question
+    question: str
+    topic: str
+    # Evidence from Vissistant
+    transcript_evidence: list
+
+    # External research
     research_findings: list
     research_required: bool
 
-    # Analysis
+    # Evidence analysis
     analysis: dict
     analysis_required: bool
 
-    #writer
+    # Answer generation
     draft: str
+    final_answer: str
 
-    #review
-    reviewer_feedback : str
+    # Review
+    reviewer_feedback: str
     review_confidence: float
     failed_criteria: list[str]
 
     # Supervisor
-    next_action: Literal[
-        "research",
-        "analyst",
-        "writer",
-        "end"
-    ]
+    next_action: Literal["research", "analyst", "writer", "end"]
+    is_approved: bool
 
-    is_approved : bool
-    attempt : int
-    max_attempts:int
+    # Revision tracking
+    attempt: int
+    max_attempts: int
+    reflection: str
 
-    #reflection
-    reflection :str
+    # Conversation context
+    messages: Annotated[list, add_messages]
+    attempt_messages: list
