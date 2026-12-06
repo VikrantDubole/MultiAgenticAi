@@ -21,16 +21,23 @@ def vissistant_ingestion_node(state: dict) -> dict:
             language=language
         )
 
+    elif source_type == "document":
+        result = vissistant_agent.ingest_document(
+            file_path=state["file_path"]
+        )
+
     else:
-        raise ValueError(f"Unsupported source type: {source_type}")
+        raise ValueError(
+            f"Unsupported source type: {source_type}"
+        )
 
     return {
         "ingestion_result": result,
         "collection_name": result["collection_name"],
         "final_answer": (
             f"Content successfully ingested.\n"
-            f"Title: {result['title']}\n"
+            f"Title: {result.get('title', result.get('filename', 'N/A'))}\n"
             f"Collection: {result['collection_name']}\n"
-            f"Summary: {result['summary']}"
+            f"Summary: {result.get('summary', 'Document indexed successfully.')}"
         )
     }

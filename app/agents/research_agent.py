@@ -1,6 +1,6 @@
 from app.llm.groq import get_llm
 from app.state import State
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, AliasChoices
 from app.mcp.mcp_research_client import call_research_tool
 import os
 from dotenv import load_dotenv
@@ -13,6 +13,7 @@ load_dotenv()
 
 class ResearchPlan(BaseModel):
     queries: list[str] = Field(
+        validation_alias=AliasChoices("queries", "search_queries"),
         description="Search queries needed to research the topic."
     )
 
@@ -30,7 +31,10 @@ async def research_agent(state: State) -> dict:
     
     question = state.get("question") or state.get("topic", "")
     llm = get_llm()
-    research_llm_structured= llm.with_structured_output(ResearchPlan, method="json_mode",)
+    research_llm_structured = llm.with_structured_output(
+        ResearchPlan,
+        method="json_mode"
+    )
 
     response = await research_llm_structured.ainvoke(
         f"""
@@ -50,6 +54,10 @@ Requirements:
 - Search for current information when the question requires it.
 - Avoid duplicate or overly broad queries.
 - Do not answer the question yourself.
+
+Return valid JSON with a field named "queries"
+containing a list of search query strings.
+
 """
     )
 

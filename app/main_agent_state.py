@@ -10,7 +10,7 @@ class MainAgentState(TypedDict, total=False):
 
     # Operation
     operation: Literal["ingest", "query"]
-    source_type: Literal["url", "file"]
+    source_type: Literal["url", "file", "document"]
     source: str
     file_path: str
     language: str

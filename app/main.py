@@ -1,14 +1,19 @@
 
 from app.main_graph import main_graph
+from app.agents.vissistant_agent import VissistantAgent
 import asyncio
 from pathlib import Path
+
+
+vissistant_agent = VissistantAgent()
 
 
 async def main():
     print("\n========== AGENTIC RAG SYSTEM ==========")
     print("1. Ingest YouTube URL")
     print("2. Upload audio/video file")
-    print("3. Ask a question")
+    print("3. Upload document (PDF/DOCX/TXT)")
+    print("4. Ask a question")
     print("========================================")
 
     choice = input("\nChoose an operation: ").strip()
@@ -52,15 +57,56 @@ async def main():
         })
 
     elif choice == "3":
+        file_path = input("\nEnter document path (PDF/DOCX/TXT): ").strip()
+        file_path = Path(file_path.strip('"')).expanduser()
+
+        if not file_path.is_file():
+            print("File does not exist.")
+            return
+
+        if file_path.suffix.lower() not in [".pdf", ".docx", ".txt"]:
+            print("Unsupported document format.")
+            return
+
+        initial_state.update({
+            "question": f"Ingest this document: {file_path.name}",
+            "operation": "ingest",
+            "source_type": "document",
+            "file_path": str(file_path),
+        })
+
+    elif choice == "4":
         question = input("\nEnter your question: ").strip()
 
         if not question:
             print("Question cannot be empty.")
             return
 
+        print("\nAvailable document collections:")
+
+        try:
+            documents_result = vissistant_agent.list_documents()
+            documents = documents_result.get("documents", [])
+
+            if documents:
+                for index, document in enumerate(documents, start=1):
+                    print(
+                        f"{index}. {document['filename']} "
+                        f"({document['collection_name']})"
+                    )
+            else:
+                print("No uploaded document collections found.")
+
+        except Exception as exc:
+            print(f"Could not retrieve document list: {exc}")
+
         collection_name = input(
-            "Enter transcript collection name: "
+            "\nEnter collection name to search: "
         ).strip()
+
+        if not collection_name:
+            print("Collection name cannot be empty.")
+            return
 
         initial_state.update({
             "question": question,

@@ -14,6 +14,14 @@ class Source(BaseModel):
     chunk_id: int | None = None
     content: str | None = None
 
+        # Document metadata
+    filename: str | None = None
+    page: int | None = None
+
+    # Video transcript metadata
+    start_time: float | None = None
+    end_time: float | None = None
+
 
 class AnalysisPoint(BaseModel):
     statement: str

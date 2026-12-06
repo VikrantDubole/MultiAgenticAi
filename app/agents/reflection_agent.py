@@ -17,7 +17,7 @@ Evaluate:
 4. The failed review criteria.
 5. The analyst's key conclusions.
 
-Provide a concise reflection containing:
+Provide a concise and small reflection containing:
 
 WHAT WENT WRONG:
 - Specific problems in the previous answer.

@@ -32,6 +32,9 @@ def main_supervisor(state: dict) -> dict:
             "route": "vissistant"
         }
 
+        # If a collection is selected, retrieve from Vissistant.
+   
+
     question = state["question"]
 
     decision = router_llm.invoke(
@@ -43,22 +46,29 @@ def main_supervisor(state: dict) -> dict:
         Available agents:
 
         1. vissistant:
-           Searches existing video, meeting, and transcript collections.
+           Vissistant is responsible for retrieving information from:
+            - YouTube videos
+            - Audio and video recordings
+            - Meeting transcripts
+            - Uploaded documents such as PDF, DOCX, and TXT files
+
+            Use Vissistant when the user asks questions about previously ingested content like video, transcript or document.
 
         2. multiagenticai:
            Uses external research and web search.
 
         3. both:
-           Uses transcript retrieval and external research together.
+           Uses transcript, document retrieval and external research together.
 
         User question:
         {question}
 
-        Rules:
-        - Questions about existing videos or meetings use vissistant.
+        Rules: 
+        
+        - Questions about existing videos or meetings or documents use vissistant.
         - External research questions use multiagenticai.
         - Use both when both sources add meaningful value.
-        - Do not assume transcript content exists without searching.
+        - Do not assume transcript, document content exists without searching.
 
         Return a structured routing decision.
         """
@@ -68,3 +78,4 @@ def main_supervisor(state: dict) -> dict:
         "operation": "query",
         "route": decision.route
     }
+#- If no collection is mentioned first try to check with vissistant.

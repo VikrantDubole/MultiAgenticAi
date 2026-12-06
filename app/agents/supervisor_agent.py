@@ -113,7 +113,7 @@ def supervisor(state: State) -> State:
     - Route to writer when analysis is ready for the final answer.
     - Route to end when the answer is approved or maximum attempts are reached.
     - Never send the answer for writing before the required analysis is complete.
-    - Do not repeatedly request research when sufficient evidence already exists.
+    - Do not repeatedly request research when sufficient evidence already exists or at most 3 times.
 
     Return the appropriate next action.
     """

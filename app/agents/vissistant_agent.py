@@ -48,6 +48,33 @@ class VissistantAgent:
         response.raise_for_status()
         return response.json()
 
+    
+    def ingest_document(self, file_path: str):
+        with open(file_path, "rb") as file:
+            response = requests.post(
+                f"{self.base_url}/ingest/document",
+                files={
+                    "file": (
+                        os.path.basename(file_path),
+                        file
+                    )
+                },
+                timeout=600
+            )
+
+        response.raise_for_status()
+        return response.json()
+
+    def list_documents(self):
+        response = requests.get(
+            f"{self.base_url}/documents",
+            timeout=30
+        )
+
+        response.raise_for_status()
+        return response.json()
+
+
     def retrieve(
         self,
         question: str,
