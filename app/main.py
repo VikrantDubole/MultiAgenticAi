@@ -5,6 +5,7 @@ import asyncio
 from pathlib import Path
 
 
+
 vissistant_agent = VissistantAgent()
 
 
@@ -75,44 +76,80 @@ async def main():
             "file_path": str(file_path),
         })
 
+    
     elif choice == "4":
-        question = input("\nEnter your question: ").strip()
-
-        if not question:
-            print("Question cannot be empty.")
-            return
-
-        print("\nAvailable document collections:")
-
         try:
             documents_result = vissistant_agent.list_documents()
             documents = documents_result.get("documents", [])
 
-            if documents:
-                for index, document in enumerate(documents, start=1):
-                    print(
-                        f"{index}. {document['filename']} "
-                        f"({document['collection_name']})"
-                    )
+            if not documents:
+                print("\nNo registered sources found.")
+                return
+
+            print("\n========== AVAILABLE SOURCES ==========")
+            print("0. Search ALL collections")
+
+            for index, source in enumerate(documents, start=1):
+                source_name = (
+                    source.get("filename")
+                    or source.get("title")
+                    or "Unknown source"
+                )
+
+                source_type = source.get("type", "document")
+
+                print(
+                    f"{index}. [{source_type.upper()}] "
+                    f"{source_name}"
+                )
+
+            print("=======================================")
+
+            selection = input(
+                "\nChoose a collection (0 for all): "
+            ).strip()
+
+            if not selection.isdigit():
+                print("Invalid selection.")
+                return
+
+            selection = int(selection)
+
+            if selection < 0 or selection > len(documents):
+                print("Invalid collection number.")
+                return
+
+            question = input("\nEnter your question: ").strip()
+
+            if not question:
+                print("Question cannot be empty.")
+                return
+
+            if selection == 0:
+                collection_names = [
+                    source["collection_name"]
+                    for source in documents
+                ]
             else:
-                print("No uploaded document collections found.")
+                collection_names = [
+                    documents[selection - 1]["collection_name"]
+                ]
+
+            initial_state.update({
+                "question": question,
+                "operation": "query",
+                "route": "vissistant",
+                "collection_names": collection_names,
+            })
+
+            print(
+                f"\nSearching {len(collection_names)} collection(s)..."
+            )
 
         except Exception as exc:
-            print(f"Could not retrieve document list: {exc}")
-
-        collection_name = input(
-            "\nEnter collection name to search: "
-        ).strip()
-
-        if not collection_name:
-            print("Collection name cannot be empty.")
+            print(f"Could not retrieve sources: {exc}")
             return
 
-        initial_state.update({
-            "question": question,
-            "operation": "query",
-            "collection_name": collection_name,
-        })
 
     else:
         print("Invalid choice.")
@@ -133,9 +170,10 @@ async def main():
         print("\nFINAL ANSWER:\n")
         print(final_state.get("final_answer", "No answer generated."))
 
-        if final_state.get("collection_name"):
-            print("\nCOLLECTION NAME:")
-            print(final_state["collection_name"])
+        if final_state.get("collection_names"):
+            print("\nSEARCHED COLLECTIONS:")
+            for collection in final_state["collection_names"]:
+                print(f"- {collection}")
 
     except Exception as exc:
         print(f"\nWorkflow failed: {exc}")

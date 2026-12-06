@@ -1,34 +1,53 @@
-
 from app.agents.vissistant_agent import VissistantAgent
 
 vissistant_agent = VissistantAgent()
 
 
 def main_vissistant_node(state: dict) -> dict:
-    result = vissistant_agent.retrieve(
-        question=state["question"],
-        collection_name=state["collection_name"],
-        chat_history=state.get("chat_history", [])
-    )
-    print("\n========== RAW VISSISTANT RETRIEVAL ==========")
 
-    print("Collection:", state["collection_name"])
-    print("Question:", state["question"])
+    question = state["question"]
 
-    for index, doc in enumerate(result.get("documents", []), start=1):
-        print(f"\n--- Document {index} ---")
-        print(doc)
+    # Discover all registered documents and videos.
+    selected_collections = state.get("collection_names", [])
 
-    print("==============================================\n")
+    print("\n========== MULTI-SOURCE VISSISTANT RETRIEVAL ==========")
+    print("Question:", question)
+   # print("Registered sources:", len(sources))
+    print("Selected collections:", len(selected_collections))
 
-    documents = result.get("documents", [])
+    all_evidence = []
 
-    print("\nRetrieved document count:", len(documents))
+    # Retrieve from every registered collection.
+    for collection_name in selected_collections:
 
-    if not documents:
-        print("WARNING: Vissistant returned no evidence!")
+        
+
+        #print(f"\nSearching: {source.get('filename') or source.get('title')}")
+        print("Collection:", collection_name)
+
+        result = vissistant_agent.retrieve(
+            question=question,
+            collection_name=collection_name,
+            chat_history=state.get("chat_history", [])
+        )
+
+        documents = result.get("documents", [])
+
+        for doc in documents:
+            metadata = doc.setdefault("metadata", {})
+            metadata["collection_name"] = collection_name
+           # metadata["registered_source_type"] = source.get("type", "document")
+            #metadata["registered_source_name"] = (
+            #    source.get("filename") or source.get("title")
+            #)
+
+        all_evidence.extend(documents)
+
+        print("Retrieved:", len(documents))
+
+    print("\nTotal evidence retrieved:", len(all_evidence))
+    print("=======================================================\n")
 
     return {
-        #"transcript_evidence": result.get("documents", [])
-        "transcript_evidence": documents
+        "transcript_evidence": all_evidence
     }

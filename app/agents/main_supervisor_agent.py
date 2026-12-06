@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.llm.groq import get_llm
+from app.llm.groq import get_llm2
 
 
 class RoutingDecision(BaseModel):
@@ -20,9 +20,13 @@ class RoutingDecision(BaseModel):
     )
 
 
-llm = get_llm()
-router_llm = llm.with_structured_output(RoutingDecision)
-
+llm = get_llm2()
+#router_llm = llm.with_structured_output(RoutingDecision)
+router_llm = llm.with_structured_output(
+    RoutingDecision,
+    method="json_schema",
+    strict=True
+)
 
 def main_supervisor(state: dict) -> dict:
     # Ingestion is explicitly selected by the entry point.
@@ -33,6 +37,8 @@ def main_supervisor(state: dict) -> dict:
         }
 
         # If a collection is selected, retrieve from Vissistant.
+    if state.get("collection_names") or state.get("collection_name"):
+        return {"operation": "query", "route": "vissistant"}
    
 
     question = state["question"]

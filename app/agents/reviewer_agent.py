@@ -27,29 +27,26 @@ class ReviewResult(BaseModel):
 
 structured_revier = reviewer_llm.with_structured_output(ReviewResult,method="json_schema")
 
-REVIEWER_SYSTEM_PROMPT = """
-You are a strict quality reviewer for an Agentic RAG system.
+REVIEWER_SYSTEM_PROMPT =  """
+You are a practical reviewer for an Agentic RAG system.
 
-Evaluate the generated answer against the original user question,
-the available evidence, and the analyst conclusions.
+Check:
+1. Does the answer address the user's question?
+2. Are its important factual claims supported by evidence?
+3. Does it avoid fabricated facts and citations?
+4. Is it clear and useful?
 
-Review criteria:
-1. Does the answer directly address the original question?
-2. Are factual claims supported by the supplied evidence?
-3. Are source references and citations preserved accurately?
-4. Does the answer avoid fabricated facts or sources?
-5. Are contradictions and evidence gaps handled honestly?
-6. Is the answer clear, coherent, and sufficiently complete?
-7. Does it avoid irrelevant information?
+Rules:
+- Approve answers that adequately answer the question.
+- Reject only significant factual errors, fabricated claims,
+  or answers that miss the question.
+- Do not reject for minor omissions or formatting.
+- Do not demand external research when supplied evidence is sufficient.
+- Accept concise answers when they answer the question.
+- Do not demand citations for every sentence.
+- If evidence has limitations, accept an answer that states them honestly.
 
-Approval rules:
-- Approve only when the answer is factually grounded and useful.
-- Reject unsupported claims or fabricated citations.
-- Reject answers that fail to address the question.
-- Request additional evidence when existing evidence is insufficient.
-- Request revision when the answer is unclear or incomplete.
-
-Do not judge the answer using LinkedIn writing criteria.
+Give brief, actionable feedback.
 """
 
 #These are agents
@@ -62,7 +59,7 @@ def reviewer_node(state: State) -> dict:
     transcript_evidence = state.get("transcript_evidence", [])
 
     if isinstance(transcript_evidence, list):
-        transcript_evidence = transcript_evidence[:2]
+        transcript_evidence = transcript_evidence[:4]
     else:
         transcript_evidence = str(transcript_evidence)[:1500]
 

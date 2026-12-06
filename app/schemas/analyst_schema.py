@@ -21,6 +21,8 @@ class Source(BaseModel):
     # Video transcript metadata
     start_time: float | None = None
     end_time: float | None = None
+    video_id: str | None = None
+
 
 
 class AnalysisPoint(BaseModel):

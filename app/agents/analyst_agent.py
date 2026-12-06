@@ -42,14 +42,20 @@ def prepare_evidence(items, limit=4, max_chars=1500):
         fields = [
             "type",
             "title",
+            "video_title",
             "source",
+            "source_type",
+            "content_type",
             "filename",
             "url",
+            "video_url",
             "page",
             "video_id",
             "chunk_id",
             "start_time",
             "end_time",
+            "duration",
+            "uploader",
         ]
 
         for field in fields:

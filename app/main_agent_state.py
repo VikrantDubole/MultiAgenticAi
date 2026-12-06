@@ -5,7 +5,7 @@ from typing import TypedDict, Literal, Optional
 class MainAgentState(TypedDict, total=False):
     # User input
     question: str
-    collection_name: str
+    collection_names: list[str]
     chat_history: list
 
     # Operation

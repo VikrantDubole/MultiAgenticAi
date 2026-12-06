@@ -87,6 +87,15 @@ ANALYST CONCLUSIONS:
 
 Produce a clear, accurate, evidence-grounded answer.
 Preserve source references where available.
+
+For YouTube video evidence:
+- Include timestamps in the answer for relevant video-based claims.
+- Format timestamps as MM:SS (for example, 01:17).
+- Use the start_time and end_time fields from the evidence.
+- When describing a segment, use the range MM:SS–MM:SS.
+- Never invent, estimate, or alter timestamps.
+- Do not generate timestamp URLs or hyperlinks.
+For document evidence, continue using page numbers when available.
 Do not invent facts or citations.
 """
     else:

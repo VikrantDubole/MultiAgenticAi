@@ -6,9 +6,9 @@ async def multiagenticai_node(state: dict) -> dict:
     question = state["question"]
 
     # External research is needed for "multiagenticai" and "both".
-    research_required = state.get("route") in (
-        "multiagenticai",
-        "both"
+    research_required = (
+        not state.get("collection_name")
+        and state.get("route") in ("multiagenticai", "both")
     )
 
     workflow_state = {
@@ -40,10 +40,12 @@ async def multiagenticai_node(state: dict) -> dict:
         final_answer = result.get("draft", "")
     else:
         final_answer = (
-            "I couldn't produce an answer that passed the evidence "
-            "and quality review after the allowed attempts. "
-            "Please refine the question or provide additional evidence."
-        )
+        f"Answer could not be approved after "
+        f"{result.get('attempt', 0)} attempts.\n\n"
+        f"Last draft:\n{result.get('draft', '')}\n\n"
+        f"Reviewer feedback:\n"
+        f"{result.get('reviewer_feedback', '')}"
+    )
 
     return {
         "final_answer": final_answer,
