@@ -9,7 +9,7 @@ class State(TypedDict):
     topic: str
     # Evidence from Vissistant
     transcript_evidence: list
-
+    retriever_strategy: str
     # External research
     research_findings: list
     research_required: bool

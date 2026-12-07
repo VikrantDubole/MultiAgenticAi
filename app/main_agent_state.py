@@ -7,7 +7,7 @@ class MainAgentState(TypedDict, total=False):
     question: str
     collection_names: list[str]
     chat_history: list
-
+    retriever_strategy: str | None
     # Operation
     operation: Literal["ingest", "query"]
     source_type: Literal["url", "file", "document"]

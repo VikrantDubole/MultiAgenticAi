@@ -125,6 +125,26 @@ async def main():
                 print("Question cannot be empty.")
                 return
 
+            print("\n========== RETRIEVAL EXPERIMENT ==========")
+            print("1. Experiment A - Dense RAG")
+            print("2. Experiment B - Dense + Fine-Tuned Cross-Encoder")
+            print("3. Experiment C - Hybrid + Fine-Tuned Cross-Encoder")
+            print("==========================================")
+
+            strategy_choice = input("\nChoose an experiment (1-3): ").strip()
+
+            strategies = {
+                "1": "vector",
+                "2": "vector_cross_encoder",
+                "3": "hybrid_cross_encoder",
+            }
+
+            if strategy_choice not in strategies:
+                print("Invalid experiment selection.")
+                return
+
+            retriever_strategy = strategies[strategy_choice]
+
             if selection == 0:
                 collection_names = [
                     source["collection_name"]
@@ -140,6 +160,7 @@ async def main():
                 "operation": "query",
                 "route": "vissistant",
                 "collection_names": collection_names,
+                "retriever_strategy": retriever_strategy,
             })
 
             print(

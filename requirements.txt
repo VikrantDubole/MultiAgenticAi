@@ -14,3 +14,14 @@ pypdf
 tavily
 fastmcp
 langchain_mcp_adapters
+langchain-google-genai
+
+langchain
+langgraph
+langchain-core
+langchain-classic
+groq
+requests
+datasets
+pandas
+langchain-ollama

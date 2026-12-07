@@ -79,17 +79,24 @@ class VissistantAgent:
         self,
         question: str,
         collection_name: str,
-        chat_history: list = None
+        chat_history: list = None,
+        retriever_strategy: str = None
     ):
         response = requests.post(
             f"{self.base_url}/retrieve",
             json={
                 "question": question,
                 "collection_name": collection_name,
-                "chat_history": chat_history or []
+                "chat_history": chat_history or [],
+                "retriever_strategy": retriever_strategy
             },
             timeout=120
         )
 
+        if not response.ok:
+            print("\n========== VISSISTANT API ERROR ==========")
+            print("Status:", response.status_code)
+            print("Response:", response.text)
+            print("==========================================\n")
         response.raise_for_status()
         return response.json()

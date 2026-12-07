@@ -28,7 +28,8 @@ def main_vissistant_node(state: dict) -> dict:
         result = vissistant_agent.retrieve(
             question=question,
             collection_name=collection_name,
-            chat_history=state.get("chat_history", [])
+            chat_history=state.get("chat_history", []),
+            retriever_strategy=state.get("retriever_strategy")
         )
 
         documents = result.get("documents", [])

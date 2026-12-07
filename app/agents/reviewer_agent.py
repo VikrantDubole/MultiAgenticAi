@@ -7,22 +7,14 @@ from langgraph.graph import END
 
 reviewer_llm = get_llm()
 class ReviewResult(BaseModel):
-    approved: bool = Field(
-        description="Whether the answer is factually grounded and ready"
-    )
-
-    failed_criteria: List[str] = Field(
-        description="List of criteria the draft failed"
-    )
-
-    feedback: str = Field(
-        description="Concise explanation of what should be improved"
-    )
-
+    approved: bool
+    failed_criteria: List[str]
+    feedback: str
     confidence: float = Field(
+        default=0.5,
         ge=0,
         le=1,
-        description="Confidence in the evaluation from 0 to 1"
+        description="Confidence in the evaluation from 0 to 1. Use 0.5 if uncertain."
     )
 
 structured_revier = reviewer_llm.with_structured_output(ReviewResult,method="json_schema")
@@ -45,6 +37,15 @@ Rules:
 - Accept concise answers when they answer the question.
 - Do not demand citations for every sentence.
 - If evidence has limitations, accept an answer that states them honestly.
+
+IMPORTANT OUTPUT RULES:
+- Always return all four fields:
+  approved, failed_criteria, feedback, confidence.
+- confidence must be a number between 0 and 1.
+- feedback must be concise (maximum 3 sentences).
+- Do not repeat the same criticism.
+- Evaluate the answer against the actual question and evidence.
+- Return only the structured result.
 
 Give brief, actionable feedback.
 """

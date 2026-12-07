@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.llm.groq import get_llm2
+from app.llm.groq import get_llm2, get_llm
 
 
 class RoutingDecision(BaseModel):
@@ -20,7 +20,7 @@ class RoutingDecision(BaseModel):
     )
 
 
-llm = get_llm2()
+llm = get_llm()
 #router_llm = llm.with_structured_output(RoutingDecision)
 router_llm = llm.with_structured_output(
     RoutingDecision,
