@@ -13,7 +13,7 @@ class State(TypedDict):
     # External research
     research_findings: list
     research_required: bool
-
+    evaluation_mode: bool
     # Evidence analysis
     analysis: dict
     analysis_required: bool

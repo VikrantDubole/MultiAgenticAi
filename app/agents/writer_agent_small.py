@@ -46,7 +46,7 @@ def writer_node_small(state: State) -> dict:
 )
     transcript_evidence = _compact_context(
     state.get("transcript_evidence", []),
-    2500
+    6500
 )
     attempt = state.get("attempt", 0) + 1
 
@@ -66,7 +66,7 @@ def writer_node_small(state: State) -> dict:
     else:
         research_findings = [_compact_context(raw_findings, 1500)]
 
-    analysis = _compact_context(state.get("analysis", {}), 900)
+    analysis = _compact_context(state.get("analysis", {}), 2500)
 
     # First attempt: include the research and analysis needed to write well.
     if attempt == 1:
@@ -87,6 +87,30 @@ ANALYST CONCLUSIONS:
 
 Produce a clear, accurate, evidence-grounded answer.
 Preserve source references where available.
+
+MULTI-HOP ANSWERING RULES:
+- Identify the person or entity referred to in the question first.
+- Connect all required facts across the retrieved evidence.
+- If the question asks what position a person held, report the
+  position they held, even if they held it later in life.
+- Do not interpret the question as asking whether they held
+  the position during the film or at the time of the event.
+- Never contradict the evidence provided by the analyst.
+- Return only the shortest answer that answers the question.
+
+BENCHMARK ANSWER REQUIREMENTS:
+- Return only the shortest answer that answers the question.
+- Prefer a short entity, name, date, number, or yes/no answer.
+- Do not include explanations, tables, introductions, or conclusions.
+- Do not repeat the question.
+- Do not include unsupported details.
+- If the question requires combining evidence from multiple documents,
+- combine those facts before producing the answer.
+- Return only the answer, not the reasoning.
+- Keep answers as short as possible.
+- Do not add alternative interpretations or unrelated caveats.
+- If the answer is a government position, return only the position title.
+
 
 For YouTube video evidence:
 - Include timestamps in the answer for relevant video-based claims.

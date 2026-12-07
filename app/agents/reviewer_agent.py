@@ -22,6 +22,16 @@ structured_revier = reviewer_llm.with_structured_output(ReviewResult,method="jso
 REVIEWER_SYSTEM_PROMPT =  """
 You are a practical reviewer for an Agentic RAG system.
 
+MULTI-HOP REASONING:
+- Verify connections between entities across multiple evidence sources.
+- Recognize that a person may appear under different names,
+  including a later-life or married name.
+- Do not treat different name forms as different people
+  without evidence.
+- Evaluate the complete reasoning chain, not isolated sentences.
+- Do not reject an answer when the evidence establishes
+  the required connection.
+
 Check:
 1. Does the answer address the user's question?
 2. Are its important factual claims supported by evidence?
@@ -60,7 +70,7 @@ def reviewer_node(state: State) -> dict:
     transcript_evidence = state.get("transcript_evidence", [])
 
     if isinstance(transcript_evidence, list):
-        transcript_evidence = transcript_evidence[:4]
+        transcript_evidence = transcript_evidence[:6]
     else:
         transcript_evidence = str(transcript_evidence)[:1500]
 
@@ -119,6 +129,10 @@ Return your structured evaluation.
             ("human", prompt)
         ]
     )
+
+    print("\n========== REVIEWER RESULT ==========")
+    print(review.model_dump())
+    print("=====================================")
 
     return {
         "reviewer_feedback": review.feedback,

@@ -122,7 +122,10 @@ Rules:
 - Keep findings concise.
 - Limit each category to a maximum of 3 entries.
 - Transcript evidence is already ranked by a fine-tuned Cross-Encoder.
-- Treat earlier transcript chunks as more relevant than later chunks.
+- Evidence is provided in retrieval-ranking order.
+- Evaluate relevance using the actual document content.
+- Connect facts across multiple documents when answering multi-hop questions.
+- Do not discard evidence merely because an individual document does not contain the complete answer.
 - Clearly distinguish transcript evidence from external research.
 - Do not treat retrieval ranking as proof of factual correctness.
 

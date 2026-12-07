@@ -4,11 +4,12 @@ from pydantic import BaseModel, Field
 import os
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
+from app.llm.groq import get_llm
 
 load_dotenv()
 
 
-llm = ChatGroq(model="openai/gpt-oss-120b",temperature=0.2)
+llm = get_llm()
 
 #Strutured output
 class SupervisorDecision(BaseModel):
@@ -33,7 +34,7 @@ def supervisor(state: State) -> State:
     """
     Supervisor decides what the system should do next.
     """
-
+    evaluation_mode = state.get("evaluation_mode", False)
     attempt = state.get("attempt", 0)
     max_attempts = state.get("max_attempts", 3)
 
@@ -62,14 +63,14 @@ def supervisor(state: State) -> State:
     has_evidence = bool(transcript_evidence or research_findings)
 
     # External research is explicitly required.
-    if research_required:
+    if research_required and not evaluation_mode:
         return {
             "next_action": "research",
             "analysis_required": True
         }
 
     # If no evidence exists, gather external research.
-    if not has_evidence:
+    if not has_evidence and not evaluation_mode:
         return {
             "next_action": "research",
             "analysis_required": True
@@ -80,7 +81,8 @@ def supervisor(state: State) -> State:
         return {
             "next_action": "analyst"
         }
-    
+    if evaluation_mode and action == "research":
+        action = "writer"
     
     
     # Build the context from the CURRENT workflow state.

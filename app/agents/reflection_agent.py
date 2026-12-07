@@ -19,6 +19,14 @@ Rules:
 - Reuse existing evidence whenever possible.
 - Request research only if essential information is missing.
 
+- Preserve conclusions that are already supported by evidence.
+- Do not discard correct facts because of an incorrect or
+  unsupported reviewer criticism.
+- Do not change a correct answer merely to make it different.
+- Distinguish factual errors from missing explanations.
+- When existing evidence establishes the answer, do not request
+  additional research.
+
 End with exactly one:
 EXISTING EVIDENCE IS SUFFICIENT
 ADDITIONAL RESEARCH IS REQUIRED
@@ -74,6 +82,15 @@ Do not repeat the previous answer.
     ])
 
     reflection = response.content.strip()
+
+    print("\n========== REFLECTION DEBUG ==========")
+    print("PREVIOUS DRAFT:", draft)
+    print("REVIEWER FEEDBACK:", feedback)
+    print("FAILED CRITERIA:", failed_criteria)
+    print("ANALYST CONCLUSIONS:", compact_analysis)
+    print("REFLECTION OUTPUT:", reflection)
+    print("RESEARCH REQUIRED:", "ADDITIONAL RESEARCH IS REQUIRED" in reflection.upper())
+    print("======================================")
 
     return {
         "reflection": reflection,

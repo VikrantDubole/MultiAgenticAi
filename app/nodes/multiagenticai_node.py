@@ -29,7 +29,8 @@ async def multiagenticai_node(state: dict) -> dict:
         "max_attempts": 3,
         "reflection": "",
         "attempt_messages": [],
-        "messages": []
+        "messages": [],
+        "evaluation_mode": state.get("evaluation_mode", False),
     }
 
     result = await graph_structure.ainvoke(workflow_state)
@@ -48,6 +49,8 @@ async def multiagenticai_node(state: dict) -> dict:
     )
 
     return {
-        "final_answer": final_answer,
+        "final_answer": result.get("draft", ""),
         "research_findings": result.get("research_findings", []),
+        "is_approved": result.get("is_approved", False),
+        "reviewer_feedback": result.get("reviewer_feedback", ""),
     }

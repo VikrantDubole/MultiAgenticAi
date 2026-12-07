@@ -98,7 +98,7 @@ EXPERIMENTS = {
 }
 
 # Checkpoint file.
-RESULTS_FILE = "hotpotqa_agentic_results.csv"
+RESULTS_FILE = "hotpotqa_agentic_results_v2.csv"
 
 
 def save_checkpoint(results: list):
@@ -136,6 +136,7 @@ async def evaluate_question(sample, experiment_name, strategy):
         "chat_history": [],
         "retriever_strategy": strategy,
         "operation": "query",
+        "evaluation_mode": True,
     }
 
     start_time = time.time()
